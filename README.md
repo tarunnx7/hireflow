@@ -1,74 +1,37 @@
-\# HireFlow
-
-
+# HireFlow
 
 An AI-powered recruitment and talent management platform.
 
-
-
-\## Overview
-
-
+## Overview
 
 HireFlow aims to simplify recruitment workflows through
-
 intelligent candidate management, job tracking,
-
 application management and recruitment analytics.
 
+## Technology Stack
 
+### Frontend
+- React
+- TypeScript
+- Vite
 
-\## Technology Stack
+### Backend
+- Python
+- FastAPI
+- SQLAlchemy
 
+### Database
+- PostgreSQL
+- Redis
 
+### Infrastructure
+- Docker
+- GitHub Actions
 
-\### Frontend
-
-\- React
-
-\- TypeScript
-
-\- Vite
-
-
-
-\### Backend
-
-\- Python
-
-\- FastAPI
-
-\- SQLAlchemy
-
-
-
-\### Database
-
-\- PostgreSQL
-
-\- Redis
-
-
-
-\### Infrastructure
-
-\- Docker
-
-\- GitHub Actions
-
-
-
-\## Architecture
-
-
+## Architecture
 
 Modular Monolith
 
-
-
-\## Development Status
-
-
+## Development Status
 
 Under active development.
-
