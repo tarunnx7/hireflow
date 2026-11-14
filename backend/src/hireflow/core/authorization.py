@@ -22,20 +22,69 @@ def require_roles(*allowed_roles: UserRole) -> Callable:
     return role_checker
 
 
-require_admin = require_roles(UserRole.ADMIN)
+async def require_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role != UserRole.ADMIN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator access required.",
+        )
 
-require_recruiter = require_roles(
-    UserRole.ADMIN,
-    UserRole.RECRUITER,
-)
+    return current_user
 
-require_hiring_manager = require_roles(
-    UserRole.ADMIN,
-    UserRole.HIRING_MANAGER,
-)
 
-require_recruitment_access = require_roles(
-    UserRole.ADMIN,
-    UserRole.RECRUITER,
-    UserRole.HIRING_MANAGER,
-)
+async def require_recruiter(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role not in (
+        UserRole.ADMIN,
+        UserRole.RECRUITER,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Recruitment access required.",
+        )
+
+    return current_user
+
+
+async def require_hiring_manager(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    """
+    Legacy compatibility for existing Hiring Manager records.
+    This is not a primary role for new organization members.
+    """
+    if current_user.role not in (
+        UserRole.ADMIN,
+        UserRole.HIRING_MANAGER,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Hiring manager access required.",
+        )
+
+    return current_user
+
+
+async def require_organization_access(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if current_user.role not in (
+        UserRole.ADMIN,
+        UserRole.RECRUITER,
+        UserRole.HIRING_MANAGER,
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Organization access required.",
+        )
+
+    return current_user
+
+
+async def require_recruitment_access(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    return await require_recruiter(current_user)

@@ -2,15 +2,15 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from hireflow.models.candidate import Candidate
-    from hireflow.models.job import Job
-    from hireflow.models.user import User
-
 from sqlalchemy import DateTime, String, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from hireflow.core.database import Base
+
+if TYPE_CHECKING:
+    from hireflow.models.candidate import Candidate
+    from hireflow.models.job import Job
+    from hireflow.models.user import User
 
 
 class Organization(Base):
@@ -34,6 +34,26 @@ class Organization(Base):
         nullable=False,
     )
 
+    website: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True,
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        String(2000),
+        nullable=True,
+    )
+
+    logo_url: Mapped[str | None] = mapped_column(
+        String(500),
+        nullable=True,
+    )
+
+    location: Mapped[str | None] = mapped_column(
+        String(150),
+        nullable=True,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         server_default=func.now(),
@@ -47,8 +67,14 @@ class Organization(Base):
         nullable=False,
     )
 
-    users: Mapped[list["User"]] = relationship(back_populates="organization")
+    users: Mapped[list["User"]] = relationship(
+        back_populates="organization",
+    )
 
-    candidates: Mapped[list["Candidate"]] = relationship(back_populates="organization")
+    candidates: Mapped[list["Candidate"]] = relationship(
+        back_populates="organization",
+    )
 
-    jobs: Mapped[list["Job"]] = relationship(back_populates="organization")
+    jobs: Mapped[list["Job"]] = relationship(
+        back_populates="organization",
+    )

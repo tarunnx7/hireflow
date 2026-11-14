@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hireflow.core.security import hash_password, verify_password
@@ -9,8 +10,20 @@ from hireflow.models.organization import Organization
 from hireflow.models.user import User
 
 
+def normalize_email(email: str) -> str:
+    return email.strip().lower()
+
+
 def generate_organization_slug(name: str) -> str:
-    slug = "-".join(name.lower().split())
+    normalized = "-".join(name.lower().split())
+
+    slug = "".join(
+        character if character.isalnum() or character == "-" else "-"
+        for character in normalized
+    )
+
+    slug = "-".join(part for part in slug.split("-") if part)
+
     return f"{slug}-{uuid4().hex[:8]}"
 
 
@@ -21,7 +34,8 @@ async def register_organization_admin(
     email: str,
     password: str,
 ) -> User:
-    normalized_email = email.lower().strip()
+
+    normalized_email = normalize_email(email)
 
     existing_user = await db.scalar(select(User).where(User.email == normalized_email))
 
@@ -34,27 +48,35 @@ async def register_organization_admin(
     )
 
     db.add(organization)
-    await db.flush()
-
-    user = User(
-        organization_id=organization.id,
-        full_name=full_name.strip(),
-        email=normalized_email,
-        password_hash=hash_password(password),
-        role=UserRole.ADMIN,
-        is_active=True,
-    )
-
-    db.add(user)
 
     try:
+        await db.flush()
+
+        user = User(
+            organization_id=organization.id,
+            full_name=full_name.strip(),
+            email=normalized_email,
+            password_hash=hash_password(password),
+            role=UserRole.ADMIN,
+            is_active=True,
+        )
+
+        db.add(user)
+
         await db.commit()
         await db.refresh(user)
+
+        return user
+
+    except IntegrityError as exc:
+        await db.rollback()
+        raise ValueError(
+            "An account with this email or organization already exists."
+        ) from exc
+
     except Exception:
         await db.rollback()
         raise
-
-    return user
 
 
 async def authenticate_user(
@@ -62,11 +84,15 @@ async def authenticate_user(
     email: str,
     password: str,
 ) -> User | None:
-    normalized_email = email.lower().strip()
+
+    normalized_email = normalize_email(email)
 
     user = await db.scalar(select(User).where(User.email == normalized_email))
 
-    if user is None or not user.is_active:
+    if user is None:
+        return None
+
+    if not user.is_active:
         return None
 
     if not verify_password(password, user.password_hash):

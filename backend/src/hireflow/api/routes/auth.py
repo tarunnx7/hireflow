@@ -2,7 +2,11 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hireflow.core.database import get_db
-from hireflow.core.security import create_access_token, create_refresh_token
+from hireflow.core.security import (
+    create_access_token,
+    create_refresh_token,
+    decode_token,
+)
 from hireflow.schemas.auth import (
     LoginRequest,
     RefreshTokenRequest,
@@ -15,10 +19,14 @@ from hireflow.services.auth_service import (
     register_organization_admin,
 )
 
-router = APIRouter(prefix="/auth", tags=["Authentication"])
+router = APIRouter(
+    prefix="/auth",
+    tags=["Authentication"],
+)
 
 
 def build_token_response(user) -> TokenResponse:
+
     user_data = UserResponse(
         id=str(user.id),
         full_name=user.full_name,
@@ -43,6 +51,7 @@ async def register(
     payload: RegisterRequest,
     db: AsyncSession = Depends(get_db),
 ):
+
     try:
         user = await register_organization_admin(
             db=db,
@@ -51,6 +60,7 @@ async def register(
             email=str(payload.email),
             password=payload.password,
         )
+
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -60,11 +70,15 @@ async def register(
     return build_token_response(user)
 
 
-@router.post("/login", response_model=TokenResponse)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+)
 async def login(
     payload: LoginRequest,
     db: AsyncSession = Depends(get_db),
 ):
+
     user = await authenticate_user(
         db=db,
         email=str(payload.email),
@@ -75,7 +89,9 @@ async def login(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
-            headers={"WWW-Authenticate": "Bearer"},
+            headers={
+                "WWW-Authenticate": "Bearer",
+            },
         )
 
     return build_token_response(user)
@@ -85,7 +101,6 @@ async def login(
 async def refresh_token(
     payload: RefreshTokenRequest,
 ):
-    from hireflow.core.security import decode_token
 
     user_id = decode_token(
         payload.refresh_token,

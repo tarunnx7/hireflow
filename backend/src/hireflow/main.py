@@ -8,20 +8,29 @@ from hireflow.api.routes.auth import router as auth_router
 from hireflow.api.routes.candidates import router as candidates_router
 from hireflow.api.routes.interviews import router as interviews_router
 from hireflow.api.routes.jobs import router as jobs_router
+from hireflow.api.routes.organizations import router as organizations_router
+from hireflow.api.routes.public import router as public_router
+from hireflow.api.routes.team import router as team_router
 from hireflow.api.routes.users import router as users_router
 from hireflow.core.database import get_db
 
 app = FastAPI(
     title="HireFlow API",
     description="AI-powered recruitment and talent management platform.",
-    version="0.1.0",
+    version="0.2.0",
 )
-app.include_router(auth_router, prefix="/api/v1")
-app.include_router(users_router, prefix="/api/v1")
-app.include_router(jobs_router, prefix="/api/v1")
-app.include_router(candidates_router, prefix="/api/v1")
-app.include_router(applications_router, prefix="/api/v1")
-app.include_router(interviews_router, prefix="/api/v1")
+
+API_PREFIX = "/api/v1"
+
+app.include_router(auth_router, prefix=API_PREFIX)
+app.include_router(users_router, prefix=API_PREFIX)
+app.include_router(organizations_router, prefix=API_PREFIX)
+app.include_router(team_router, prefix=API_PREFIX)
+app.include_router(jobs_router, prefix=API_PREFIX)
+app.include_router(candidates_router, prefix=API_PREFIX)
+app.include_router(applications_router, prefix=API_PREFIX)
+app.include_router(interviews_router, prefix=API_PREFIX)
+app.include_router(public_router, prefix=API_PREFIX)
 
 app.add_middleware(
     CORSMiddleware,
@@ -42,4 +51,8 @@ async def database_health_check(
     db: AsyncSession = Depends(get_db),
 ):
     await db.execute(text("SELECT 1"))
-    return {"status": "healthy", "database": "connected"}
+
+    return {
+        "status": "healthy",
+        "database": "connected",
+    }
