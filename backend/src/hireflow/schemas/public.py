@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -9,7 +11,7 @@ class PublicOrganizationResponse(BaseModel):
 
 
 class PublicJobResponse(BaseModel):
-    id: str
+    id: UUID
     title: str
     description: str
     location: str | None
@@ -20,8 +22,21 @@ class PublicJobResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class PublicGlobalJobResponse(PublicJobResponse):
+    organization_name: str
+    organization_slug: str
+
+
 class PublicJobListResponse(BaseModel):
     items: list[PublicJobResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+class PublicGlobalJobListResponse(BaseModel):
+    items: list[PublicGlobalJobResponse]
     total: int
     page: int
     page_size: int

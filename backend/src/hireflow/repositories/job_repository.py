@@ -1,9 +1,9 @@
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hireflow.models.enums import JobStatus
+from hireflow.models.enums import EmploymentType, JobStatus
 from hireflow.models.job import Job
 from hireflow.repositories.base import apply_organization_scope
 from hireflow.schemas.job import JobCreate, JobUpdate
@@ -46,7 +46,10 @@ async def get_jobs(
     page: int = 1,
     page_size: int = 20,
     status: JobStatus | None = None,
-):
+    employment_type: EmploymentType | None = None,
+    search: str | None = None,
+    location: str | None = None,
+) -> tuple[list[Job], int]:
     statement = apply_organization_scope(
         select(Job),
         Job,
@@ -59,14 +62,34 @@ async def get_jobs(
         organization_id,
     )
 
+    filters = []
+
     if status is not None:
-        statement = statement.where(Job.status == status)
-        count_statement = count_statement.where(Job.status == status)
+        filters.append(Job.status == status)
+
+    if employment_type is not None:
+        filters.append(Job.employment_type == employment_type)
+
+    if search:
+        term = f"%{search.strip()}%"
+        filters.append(
+            or_(
+                Job.title.ilike(term),
+                Job.description.ilike(term),
+            )
+        )
+
+    if location:
+        filters.append(Job.location.ilike(f"%{location.strip()}%"))
+
+    if filters:
+        statement = statement.where(*filters)
+        count_statement = count_statement.where(*filters)
 
     total = await db.scalar(count_statement)
 
     statement = (
-        statement.order_by(Job.created_at.desc())
+        statement.order_by(Job.created_at.desc(), Job.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
@@ -90,11 +113,3 @@ async def update_job(
     await db.refresh(job)
 
     return job
-
-
-async def delete_job(
-    db: AsyncSession,
-    job: Job,
-) -> None:
-    await db.delete(job)
-    await db.flush()

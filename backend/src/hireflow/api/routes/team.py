@@ -3,7 +3,10 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hireflow.core.authorization import require_admin
+from hireflow.core.authorization import (
+    require_admin,
+    require_recruitment_access,
+)
 from hireflow.core.database import get_db
 from hireflow.models.user import User
 from hireflow.repositories.team_repository import TeamRepository
@@ -25,8 +28,13 @@ router = APIRouter(
 def get_service(
     db: AsyncSession = Depends(get_db),
 ) -> TeamService:
-
     return TeamService(TeamRepository(db))
+
+
+# --------------------------------------------------
+# LIST TEAM MEMBERS
+# Admin and Recruiter access
+# --------------------------------------------------
 
 
 @router.get(
@@ -34,11 +42,16 @@ def get_service(
     response_model=list[TeamMemberResponse],
 )
 async def list_team_members(
-    admin: User = Depends(require_admin),
+    current_user: User = Depends(require_recruitment_access),
     service: TeamService = Depends(get_service),
 ):
+    return await service.list_members(current_user.organization_id)
 
-    return await service.list_members(admin.organization_id)
+
+# --------------------------------------------------
+# INVITE RECRUITER
+# Admin only
+# --------------------------------------------------
 
 
 @router.post(
@@ -52,7 +65,6 @@ async def invite_recruiter(
     db: AsyncSession = Depends(get_db),
     service: TeamService = Depends(get_service),
 ):
-
     try:
         return await service.invite_recruiter(
             db=db,
@@ -68,6 +80,12 @@ async def invite_recruiter(
         ) from exc
 
 
+# --------------------------------------------------
+# ACTIVATE / DEACTIVATE TEAM MEMBER
+# Admin only
+# --------------------------------------------------
+
+
 @router.patch(
     "/{member_id}",
     response_model=TeamMemberResponse,
@@ -78,7 +96,6 @@ async def update_team_member(
     admin: User = Depends(require_admin),
     service: TeamService = Depends(get_service),
 ):
-
     try:
         return await service.update_member_status(
             organization_id=admin.organization_id,
@@ -94,6 +111,12 @@ async def update_team_member(
         ) from exc
 
 
+# --------------------------------------------------
+# ACCEPT INVITATION
+# Public endpoint
+# --------------------------------------------------
+
+
 @router.post(
     "/accept-invitation",
     response_model=TeamMemberResponse,
@@ -103,7 +126,6 @@ async def accept_invitation(
     db: AsyncSession = Depends(get_db),
     service: TeamService = Depends(get_service),
 ):
-
     try:
         return await service.accept_invitation(
             db=db,

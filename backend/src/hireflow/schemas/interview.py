@@ -32,7 +32,7 @@ class InterviewUpdate(BaseModel):
             raise ValueError("At least one field must be provided.")
 
         if "interview_type" in self.model_fields_set and self.interview_type is None:
-            raise ValueError("interview_type cannot be null.")
+            raise ValueError("Interview type cannot be null.")
 
         if "scheduled_at" in self.model_fields_set and (
             self.scheduled_at is None or self.scheduled_at.tzinfo is None
@@ -43,7 +43,7 @@ class InterviewUpdate(BaseModel):
             "duration_minutes" in self.model_fields_set
             and self.duration_minutes is None
         ):
-            raise ValueError("duration_minutes cannot be null.")
+            raise ValueError("Duration cannot be null.")
 
         return self
 
@@ -68,3 +68,11 @@ class InterviewResponse(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class InterviewListResponse(BaseModel):
+    items: list[InterviewResponse]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int

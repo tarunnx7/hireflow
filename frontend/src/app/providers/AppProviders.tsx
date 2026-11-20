@@ -1,7 +1,11 @@
+import type { ReactNode } from 'react';
+
+import { AuthProvider } from '../../features/auth/context/AuthContext';
+
 interface AppProvidersProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export default function AppProviders({ children }: AppProvidersProps) {
-  return <>{children}</>;
+  return <AuthProvider>{children}</AuthProvider>;
 }

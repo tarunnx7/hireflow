@@ -2,9 +2,6 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from hireflow.models.application import Application
-    from hireflow.models.organization import Organization
 from sqlalchemy import (
     DateTime,
     ForeignKey,
@@ -17,6 +14,11 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from hireflow.core.database import Base
+
+if TYPE_CHECKING:
+    from hireflow.models.application import Application
+    from hireflow.models.organization import Organization
+    from hireflow.models.resume import Resume
 
 
 class Candidate(Base):
@@ -97,4 +99,10 @@ class Candidate(Base):
 
     applications: Mapped[list["Application"]] = relationship(
         back_populates="candidate",
+    )
+
+    resumes: Mapped[list["Resume"]] = relationship(
+        "Resume",
+        back_populates="candidate",
+        cascade="all, delete-orphan",
     )

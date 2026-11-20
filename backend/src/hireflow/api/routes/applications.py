@@ -13,6 +13,7 @@ from hireflow.models.enums import ApplicationStatus
 from hireflow.models.user import User
 from hireflow.schemas.application import (
     ApplicationCreate,
+    ApplicationListResponse,
     ApplicationResponse,
     ApplicationUpdate,
 )
@@ -42,13 +43,21 @@ async def create_application(
         )
 
     except ValueError as exc:
+        message = str(exc)
+
+        error_status = (
+            status.HTTP_404_NOT_FOUND
+            if message in {"Candidate not found.", "Job not found."}
+            else status.HTTP_409_CONFLICT
+        )
+
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=str(exc),
+            status_code=error_status,
+            detail=message,
         ) from exc
 
 
-@router.get("/")
+@router.get("/", response_model=ApplicationListResponse)
 async def list_applications(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
@@ -70,10 +79,7 @@ async def list_applications(
     )
 
     return {
-        "items": [
-            ApplicationResponse.model_validate(application)
-            for application in applications
-        ],
+        "items": applications,
         "total": total,
         "page": page,
         "page_size": page_size,
@@ -112,12 +118,19 @@ async def update_application(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_recruiter),
 ):
-    application = await application_service.update_application(
-        db=db,
-        application_id=application_id,
-        organization_id=current_user.organization_id,
-        application_data=application_data,
-    )
+    try:
+        application = await application_service.update_application(
+            db=db,
+            application_id=application_id,
+            organization_id=current_user.organization_id,
+            application_data=application_data,
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=str(exc),
+        ) from exc
 
     if application is None:
         raise HTTPException(

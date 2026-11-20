@@ -1,7 +1,17 @@
 from math import ceil
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    HTTPException,
+    Query,
+    UploadFile,
+    status,
+)
+from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hireflow.core.authorization import (
@@ -15,7 +25,12 @@ from hireflow.schemas.candidate import (
     CandidateResponse,
     CandidateUpdate,
 )
-from hireflow.services import candidate_service
+from hireflow.schemas.resume import (
+    ResumeListResponse,
+    ResumeResponse,
+    ResumeUploadResponse,
+)
+from hireflow.services import candidate_service, resume_service
 
 router = APIRouter(prefix="/candidates", tags=["Candidates"])
 
@@ -120,7 +135,10 @@ async def update_candidate(
     return candidate
 
 
-@router.delete("/{candidate_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{candidate_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
 async def delete_candidate(
     candidate_id: UUID,
     db: AsyncSession = Depends(get_db),
@@ -137,3 +155,112 @@ async def delete_candidate(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Candidate not found.",
         )
+
+
+@router.post(
+    "/{candidate_id}/resume",
+    response_model=ResumeUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+async def upload_candidate_resume(
+    candidate_id: UUID,
+    file: Annotated[UploadFile, File()],
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
+):
+    resume = await resume_service.upload_resume(
+        db=db,
+        candidate_id=candidate_id,
+        organization_id=current_user.organization_id,
+        upload=file,
+    )
+
+    return {
+        "message": "Resume uploaded successfully.",
+        "resume": resume,
+    }
+
+
+@router.get(
+    "/{candidate_id}/resume",
+    response_model=ResumeResponse,
+)
+async def get_current_candidate_resume(
+    candidate_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruitment_access),
+):
+    resume, _ = await resume_service.get_resume_download(
+        db=db,
+        candidate_id=candidate_id,
+        organization_id=current_user.organization_id,
+    )
+
+    return resume
+
+
+@router.get(
+    "/{candidate_id}/resume/download",
+)
+async def download_candidate_resume(
+    candidate_id: UUID,
+    resume_id: UUID | None = Query(default=None),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruitment_access),
+):
+    resume, content = await resume_service.get_resume_download(
+        db=db,
+        candidate_id=candidate_id,
+        organization_id=current_user.organization_id,
+        resume_id=resume_id,
+    )
+
+    safe_filename = resume.original_filename.replace('"', "")
+
+    return Response(
+        content=content,
+        media_type=resume.content_type,
+        headers={
+            "Content-Disposition": (f'attachment; filename="{safe_filename}"'),
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.get(
+    "/{candidate_id}/resumes",
+    response_model=ResumeListResponse,
+)
+async def list_candidate_resumes(
+    candidate_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruitment_access),
+):
+    resumes, total = await resume_service.get_resume_history(
+        db=db,
+        candidate_id=candidate_id,
+        organization_id=current_user.organization_id,
+    )
+
+    return {
+        "items": resumes,
+        "total": total,
+    }
+
+
+@router.delete(
+    "/{candidate_id}/resume/{resume_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+async def delete_candidate_resume(
+    candidate_id: UUID,
+    resume_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_recruiter),
+):
+    await resume_service.delete_resume(
+        db=db,
+        candidate_id=candidate_id,
+        organization_id=current_user.organization_id,
+        resume_id=resume_id,
+    )

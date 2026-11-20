@@ -3,7 +3,7 @@ from uuid import UUID
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hireflow.models.enums import JobStatus
+from hireflow.models.enums import ApplicationStatus, JobStatus
 from hireflow.repositories import application_repository
 from hireflow.repositories.candidate_repository import get_candidate_by_id
 from hireflow.repositories.job_repository import get_job_by_id
@@ -76,7 +76,7 @@ async def list_applications(
     page: int = 1,
     page_size: int = 20,
     job_id: UUID | None = None,
-    application_status=None,
+    application_status: ApplicationStatus | None = None,
 ):
     if page < 1:
         raise ValueError("Page must be greater than or equal to 1.")
@@ -109,6 +109,48 @@ async def update_application(
 
         if application is None:
             return None
+
+        update_data = application_data.model_dump(exclude_unset=True)
+
+        new_status = update_data.get("status")
+
+        if new_status is not None and new_status != application.status:
+            allowed_transitions = {
+                ApplicationStatus.APPLIED: {
+                    ApplicationStatus.SCREENING,
+                    ApplicationStatus.REJECTED,
+                    ApplicationStatus.WITHDRAWN,
+                },
+                ApplicationStatus.SCREENING: {
+                    ApplicationStatus.SHORTLISTED,
+                    ApplicationStatus.REJECTED,
+                    ApplicationStatus.WITHDRAWN,
+                },
+                ApplicationStatus.SHORTLISTED: {
+                    ApplicationStatus.INTERVIEW,
+                    ApplicationStatus.REJECTED,
+                    ApplicationStatus.WITHDRAWN,
+                },
+                ApplicationStatus.INTERVIEW: {
+                    ApplicationStatus.OFFERED,
+                    ApplicationStatus.REJECTED,
+                    ApplicationStatus.WITHDRAWN,
+                },
+                ApplicationStatus.OFFERED: {
+                    ApplicationStatus.HIRED,
+                    ApplicationStatus.REJECTED,
+                    ApplicationStatus.WITHDRAWN,
+                },
+                ApplicationStatus.HIRED: set(),
+                ApplicationStatus.REJECTED: set(),
+                ApplicationStatus.WITHDRAWN: set(),
+            }
+
+            if new_status not in allowed_transitions[application.status]:
+                raise ValueError(
+                    f"Invalid application status transition: "
+                    f"{application.status.value} to {new_status.value}."
+                )
 
         await application_repository.update_application(
             db=db,

@@ -1,0 +1,300 @@
+.notification-wrapper {
+  position: relative;
+}
+
+.notification-button {
+  position: relative;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #ef4444;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 15px);
+  right: 0;
+  z-index: 1000;
+  width: 380px;
+  max-height: 520px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.13);
+}
+
+.notification-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.notification-dropdown-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.notification-dropdown-header span {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.notification-header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.notification-header-actions button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.notification-list {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #f1f1f1;
+  background: white;
+  cursor: pointer;
+}
+
+.notification-item:hover {
+  background: #f9fafb;
+}
+
+.notification-item.unread {
+  background: #eff6ff;
+}
+
+.notification-item-icon {
+  width: 35px;
+  height: 35px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.notification-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-item-content strong {
+  display: block;
+  font-size: 13px;
+  color: #111827;
+}
+
+.notification-item-content p {
+  margin: 5px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #4b5563;
+  overflow-wrap: anywhere;
+}
+
+.notification-item-content span {
+  font-size: 11px;
+  color: #9ca3af;
+}
+
+.notification-unread-dot {
+  margin-top: 5px;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.notification-empty,
+.notification-error {
+  padding: 35px 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.notification-empty svg {
+  margin: auto;
+}
+
+.notification-error {
+  color: #dc2626;
+}
+
+/* Interviewer assignment */
+
+.interviewer-assignment-panel {
+  padding: 22px;
+  margin-top: 22px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.assignment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.assignment-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 16px;
+}
+
+.assignment-heading p {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.assignment-count {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.assignment-member-list {
+  display: grid;
+  gap: 9px;
+}
+
+.assignment-member {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  background: white;
+  cursor: pointer;
+}
+
+.assignment-member:hover {
+  border-color: #93c5fd;
+}
+
+.assignment-member.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.assignment-member-avatar {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.assignment-member-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.assignment-member-info strong,
+.assignment-member-info span {
+  display: block;
+}
+
+.assignment-member-info strong {
+  font-size: 13px;
+}
+
+.assignment-member-info span {
+  margin-top: 3px;
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.assignment-member-check {
+  color: #2563eb;
+}
+
+.assignment-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.assignment-save-button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.assignment-save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.assignment-success {
+  color: #16a34a;
+  font-size: 12px;
+}
+
+.assignment-error {
+  margin-bottom: 12px;
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.assignment-empty,
+.assignment-loading {
+  padding: 20px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 13px;
+}

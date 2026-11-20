@@ -55,42 +55,36 @@ async def get_applications(
     job_id: UUID | None = None,
     application_status=None,
 ) -> tuple[list[Application], int]:
+    filters = [
+        Candidate.organization_id == organization_id,
+        Job.organization_id == organization_id,
+    ]
 
-    statement = (
+    if job_id is not None:
+        filters.append(Application.job_id == job_id)
+
+    if application_status is not None:
+        filters.append(Application.status == application_status)
+
+    base_query = (
         select(Application)
         .join(Candidate, Application.candidate_id == Candidate.id)
         .join(Job, Application.job_id == Job.id)
-        .where(
-            Candidate.organization_id == organization_id,
-            Job.organization_id == organization_id,
-        )
+        .where(*filters)
     )
 
-    count_statement = (
+    count_query = (
         select(func.count())
         .select_from(Application)
         .join(Candidate, Application.candidate_id == Candidate.id)
         .join(Job, Application.job_id == Job.id)
-        .where(
-            Candidate.organization_id == organization_id,
-            Job.organization_id == organization_id,
-        )
+        .where(*filters)
     )
 
-    if job_id is not None:
-        statement = statement.where(Application.job_id == job_id)
-        count_statement = count_statement.where(Application.job_id == job_id)
-
-    if application_status is not None:
-        statement = statement.where(Application.status == application_status)
-        count_statement = count_statement.where(
-            Application.status == application_status
-        )
-
-    total = await db.scalar(count_statement)
+    total = await db.scalar(count_query)
 
     statement = (
-        statement.order_by(Application.applied_at.desc())
+        base_query.order_by(Application.applied_at.desc(), Application.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
     )
@@ -105,7 +99,6 @@ async def update_application(
     application: Application,
     application_data: ApplicationUpdate,
 ) -> Application:
-
     update_data = application_data.model_dump(exclude_unset=True)
 
     for field, value in update_data.items():

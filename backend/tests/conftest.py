@@ -56,7 +56,7 @@ async def client(test_session_factory) -> AsyncGenerator[AsyncClient, None]:
 
     async with AsyncClient(
         transport=ASGITransport(app=app),
-        base_url="http://test",
+        base_url="http://testserver",
     ) as test_client:
         yield test_client
 
