@@ -11,7 +11,7 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
   return response.data;
 }
 
-export async function inviteRecruiter(
+export async function inviteMember(
   payload: InvitationCreate,
 ): Promise<InvitationResponse> {
   const response = await api.post<InvitationResponse>(

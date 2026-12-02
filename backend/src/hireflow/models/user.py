@@ -64,10 +64,11 @@ class User(Base):
         Enum(
             UserRole,
             native_enum=False,
+            create_constraint=False,
             values_callable=lambda enum: [item.value for item in enum],
             length=30,
         ),
-        default=UserRole.RECRUITER,
+        default=UserRole.MEMBER,
         nullable=False,
     )
 

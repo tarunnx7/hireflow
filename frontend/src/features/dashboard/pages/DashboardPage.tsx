@@ -19,7 +19,7 @@ const metrics = [
   { label: 'Open positions', key: 'open_jobs', icon: BriefcaseBusiness, path: '/app/jobs' },
   { label: 'Total candidates', key: 'total_candidates', icon: Users, path: '/app/candidates' },
   { label: 'Applications', key: 'total_applications', icon: ClipboardList, path: '/app/applications' },
-  { label: 'Upcoming interviews', key: 'total_interviews', icon: CalendarDays, path: '/app/interviews' },
+  { label: 'Total interviews', key: 'total_interviews', icon: CalendarDays, path: '/app/interviews' },
 ] as const;
 
 export default function DashboardPage() {
@@ -42,32 +42,8 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    let active = true;
-
-    getDashboard()
-      .then((response) => {
-        if (active) {
-          setDashboard(response);
-          setError(null);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setError('Unable to load dashboard data. Please try again.');
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const metricValues = dashboard?.metrics;
+    void loadDashboard();
+  }, [loadDashboard]);
 
   return (
     <div className="dashboard-page">
@@ -94,20 +70,29 @@ export default function DashboardPage() {
       )}
 
       <section className="dashboard-metrics" aria-label="Recruitment overview">
-        {metrics.map(({ label, key, icon: Icon, path }) => (
-          <Link to={path} className="dashboard-metric" key={key}>
-            <div className="metric-icon">
-              <Icon size={18} strokeWidth={1.8} />
-            </div>
-            <div className="metric-information">
-              <span>{label}</span>
-              <strong>
-                {isLoading ? '—' : (metricValues?.[key] ?? 0).toLocaleString()}
-              </strong>
-            </div>
-            <ArrowUpRight size={16} className="metric-link-icon" />
-          </Link>
-        ))}
+        {metrics.map(({ label, key, icon: Icon, path }) => {
+          const value =
+            key === 'total_interviews'
+              ? dashboard?.interviews?.total ?? 0
+              : dashboard?.[key] ?? 0;
+
+          return (
+            <Link to={path} className="dashboard-metric" key={key}>
+              <div className="metric-icon">
+                <Icon size={18} strokeWidth={1.8} />
+              </div>
+
+              <div className="metric-information">
+                <span>{label}</span>
+                <strong>
+                  {isLoading ? '—' : value.toLocaleString()}
+                </strong>
+              </div>
+
+              <ArrowUpRight size={16} className="metric-link-icon" />
+            </Link>
+          );
+        })}
       </section>
 
       <div className="dashboard-content-grid">
@@ -117,6 +102,7 @@ export default function DashboardPage() {
               <h2>Recruitment pipeline</h2>
               <p>Overview of your application stages.</p>
             </div>
+
             <Link to="/app/applications" className="section-link">
               View all <ChevronRight size={15} />
             </Link>
@@ -128,18 +114,14 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="dashboard-pipeline">
-              {Object.entries(
-                dashboard?.pipeline ?? metricValues?.pipeline ?? {},
-              ).map(([stage, count]) => (
-                <div className="dashboard-pipeline-row" key={stage}>
-                  <span>{stage.replaceAll('_', ' ')}</span>
+              {(dashboard?.pipeline ?? []).map(({ status, count }) => (
+                <div className="dashboard-pipeline-row" key={status}>
+                  <span>{status.replaceAll('_', ' ')}</span>
                   <strong>{count}</strong>
                 </div>
               ))}
 
-              {Object.keys(
-                dashboard?.pipeline ?? metricValues?.pipeline ?? {},
-              ).length === 0 && (
+              {!dashboard?.pipeline?.length && (
                 <div className="dashboard-empty-state">
                   <ClipboardList size={22} />
                   <strong>No applications yet</strong>
@@ -161,18 +143,24 @@ export default function DashboardPage() {
           <div className="dashboard-summary">
             <div>
               <span>Successfully hired</span>
-              <strong>{isLoading ? '—' : metricValues?.hired ?? 0}</strong>
+              <strong>
+                {isLoading ? '—' : dashboard?.total_hired ?? 0}
+              </strong>
             </div>
+
             <div>
               <span>Rejected applications</span>
-              <strong>{isLoading ? '—' : metricValues?.rejected ?? 0}</strong>
+              <strong>
+                {isLoading ? '—' : dashboard?.total_rejected ?? 0}
+              </strong>
             </div>
+
             <div>
               <span>Hiring rate</span>
               <strong>
                 {isLoading
                   ? '—'
-                  : `${Number(metricValues?.hiring_rate ?? 0).toFixed(1)}%`}
+                  : `${Number(dashboard?.hiring_rate ?? 0).toFixed(1)}%`}
               </strong>
             </div>
           </div>
@@ -191,6 +179,7 @@ export default function DashboardPage() {
             <h2>Top performing jobs</h2>
             <p>Positions attracting candidate applications.</p>
           </div>
+
           <Link to="/app/jobs" className="section-link">
             Manage jobs <ChevronRight size={15} />
           </Link>
@@ -205,6 +194,7 @@ export default function DashboardPage() {
             <BriefcaseBusiness size={22} />
             <strong>No job performance data yet</strong>
             <p>Create and publish a job to start recruiting.</p>
+
             <Link to="/app/jobs/new" className="empty-state-action">
               Create a job <ArrowUpRight size={15} />
             </Link>
@@ -214,8 +204,8 @@ export default function DashboardPage() {
             {dashboard.top_jobs.map((job) => (
               <div className="dashboard-top-job" key={job.job_id}>
                 <div>
-                  <strong>{job.title}</strong>
-                  <span>{job.applications} applications</span>
+                  <strong>{job.job_title}</strong>
+                  <span>{job.total_applications} applications</span>
                 </div>
                 <span>{job.hired} hired</span>
               </div>

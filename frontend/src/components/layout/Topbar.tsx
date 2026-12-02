@@ -74,7 +74,7 @@ export default function Topbar() {
 
           <div className="user-details">
             <strong>{user?.full_name || 'User'}</strong>
-            <span>{user?.role?.replace('_', ' ') || 'Member'}</span>
+            <span>{user?.role === 'admin' ? 'Admin' : 'Member'}</span>
           </div>
 
           <button

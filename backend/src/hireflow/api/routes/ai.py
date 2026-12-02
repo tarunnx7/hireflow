@@ -44,7 +44,7 @@ async def parse_candidate_resume(
 
     try:
         content = read_file(resume.storage_key)
-        parsed = parse_resume(content, resume.extension)
+        parsed = parse_resume(content, resume.file_extension)
 
     except (OSError, ValueError) as exc:
         raise HTTPException(

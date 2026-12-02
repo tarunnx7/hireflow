@@ -48,9 +48,9 @@ interface ResumeParsingResult {
 
   personal_information?: ParsedPersonalInformation;
   professional_summary?: string | null;
-  experience?: string[];
-  education?: string[];
-  projects?: string[];
+  experience?: Array<string | { description: string }>;
+education?: Array<string | { description: string }>;
+projects?: Array<string | { description: string }>;
   certifications?: string[];
   years_of_experience?: number | null;
   text?: string;
@@ -67,7 +67,7 @@ function ParsedSection({
   items,
 }: {
   title: string;
-  items: string[];
+  items: Array<string | { description: string }>;
 }) {
   if (!items.length) return null;
 
@@ -77,13 +77,14 @@ function ParsedSection({
 
       <ul>
         {items.map((item, index) => (
-          <li key={`${title}-${index}`}>{item}</li>
+          <li key={`${title}-${index}`}>
+            {typeof item === 'string' ? item : item.description}
+          </li>
         ))}
       </ul>
     </div>
   );
 }
-
 export default function ResumeManager({ candidateId }: Props) {
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [selectedResume, setSelectedResume] =
@@ -229,8 +230,8 @@ export default function ResumeManager({ candidateId }: Props) {
 
     try {
       const response = await api.get<ResumeParsingResult>(
-        `/api/v1/ai/candidates/${candidateId}/resumes/${resume.id}/parse`,
-      );
+  `/api/ai/candidates/${candidateId}/resumes/${resume.id}/parse`,
+   );
 
       setParsedResults((current) => ({
         ...current,

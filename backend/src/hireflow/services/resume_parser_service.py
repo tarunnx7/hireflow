@@ -467,6 +467,7 @@ def parse_resume(
         "education": extract_education(text),
         "projects": extract_projects(text),
         "certifications": extract_certifications(text),
+        "years_of_experience": extract_years_of_experience(text),
         "text": text,
         "word_count": len(text.split()),
     }

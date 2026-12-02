@@ -10,6 +10,7 @@ import AppLayout from '../../components/layout/AppLayout';
 // Authentication
 import LoginPage from '../../features/auth/pages/loginPage';
 import SignupPage from '../../features/auth/pages/SignupPage';
+import AcceptInvitationPage from '../../features/team/pages/AcceptInvitationPage';
 
 // Dashboard
 import DashboardPage from '../../features/dashboard/pages/DashboardPage';
@@ -81,6 +82,10 @@ export default function AppRouter() {
         {/* Authentication */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
+        <Route
+          path="/accept-invitation"
+          element={<AcceptInvitationPage />}
+        />
 
         {/* Protected workspace */}
         <Route element={<ProtectedRoute />}>

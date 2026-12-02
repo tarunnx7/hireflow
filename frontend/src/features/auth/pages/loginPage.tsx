@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, BriefcaseBusiness, Eye, EyeOff } from 'lucide-react';
 
 import { useAuth } from '../context/useAuth';
@@ -7,6 +7,8 @@ import { useAuth } from '../context/useAuth';
 export default function LoginPage() {
   const { login, isLoading } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const registrationSuccess = Boolean((location.state as { registrationSuccess?: boolean } | null)?.registrationSuccess);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -68,6 +70,9 @@ export default function LoginPage() {
             <span className="auth-eyebrow">WELCOME BACK</span>
             <h2>Sign in to HireFlow</h2>
             <p>Enter your account details to continue.</p>
+            {registrationSuccess && (
+              <div className="auth-success" role="status">Account created successfully. Sign in to continue.</div>
+            )}
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit}>

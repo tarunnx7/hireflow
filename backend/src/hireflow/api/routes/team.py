@@ -33,7 +33,7 @@ def get_service(
 
 # --------------------------------------------------
 # LIST TEAM MEMBERS
-# Admin and Recruiter access
+# Admin and Member access
 # --------------------------------------------------
 
 
@@ -49,7 +49,7 @@ async def list_team_members(
 
 
 # --------------------------------------------------
-# INVITE RECRUITER
+# INVITE MEMBER
 # Admin only
 # --------------------------------------------------
 
@@ -59,14 +59,14 @@ async def list_team_members(
     response_model=InvitationResponse,
     status_code=status.HTTP_201_CREATED,
 )
-async def invite_recruiter(
+async def invite_member(
     payload: InvitationCreate,
     admin: User = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
     service: TeamService = Depends(get_service),
 ):
     try:
-        return await service.invite_recruiter(
+        return await service.invite_member(
             db=db,
             organization_id=admin.organization_id,
             admin=admin,

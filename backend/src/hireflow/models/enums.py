@@ -3,12 +3,7 @@ from enum import Enum
 
 class UserRole(str, Enum):
     ADMIN = "admin"
-    RECRUITER = "recruiter"
-
-    # Legacy compatibility.
-    # Existing database records may still contain this value.
-    # Do not assign it to new users.
-    HIRING_MANAGER = "hiring_manager"
+    MEMBER = "member"
 
 
 class JobStatus(str, Enum):

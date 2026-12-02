@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useAuth } from '../../auth/context/useAuth';
 import {
   Users,
   Search,
@@ -14,7 +15,7 @@ import {
 
 import { useTeam } from '../hooks/useTeam';
 import {
-  inviteRecruiter,
+  inviteMember,
   updateTeamMember,
 } from '../services/teamService';
 import type {
@@ -26,6 +27,8 @@ import '../styles/team.css';
 
 export default function TeamPage() {
   const { members, isLoading, error, refresh } = useTeam();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
 
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
@@ -59,7 +62,7 @@ export default function TeamPage() {
 
   const activeCount = members.filter((member) => member.is_active).length;
   const adminCount = members.filter(
-    (member) => member.role === 'ADMIN',
+    (member) => member.role === 'admin',
   ).length;
 
   async function handleInvite(event: React.FormEvent<HTMLFormElement>) {
@@ -71,7 +74,7 @@ export default function TeamPage() {
     setInvitation(null);
 
     try {
-      const result = await inviteRecruiter({
+      const result = await inviteMember({
         email: email.trim().toLowerCase(),
       });
 
@@ -114,22 +117,24 @@ export default function TeamPage() {
     }
   }
 
-  async function copyInvitationToken() {
-    if (!invitation?.invitation_token) return;
+  const invitationLink = invitation?.invitation_token
+    ? `${window.location.origin}/accept-invitation?token=${encodeURIComponent(invitation.invitation_token)}`
+    : '';
+
+  async function copyInvitationLink() {
+    if (!invitationLink) return;
 
     try {
-      await navigator.clipboard.writeText(
-        invitation.invitation_token,
-      );
+      await navigator.clipboard.writeText(invitationLink);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setActionError('Unable to copy invitation token.');
+      setActionError('Unable to copy invitation link.');
     }
   }
 
   function formatRole(role: TeamRole) {
-    return role.replaceAll('_', ' ');
+    return role === 'admin' ? 'Admin' : 'Member';
   }
 
   return (
@@ -152,19 +157,21 @@ export default function TeamPage() {
             Refresh
           </button>
 
-          <button
-            type="button"
-            className="team-invite-button"
-            onClick={() => {
-              setShowInvite(true);
-              setInvitation(null);
-              setActionError(null);
-              setActionSuccess(null);
-            }}
-          >
-            <UserPlus size={16} />
-            Invite member
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              className="team-invite-button"
+              onClick={() => {
+                setShowInvite(true);
+                setInvitation(null);
+                setActionError(null);
+                setActionSuccess(null);
+              }}
+            >
+              <UserPlus size={16} />
+              Invite member
+            </button>
+          )}
         </div>
       </header>
 
@@ -213,7 +220,7 @@ export default function TeamPage() {
         <section className="team-invite-panel">
           <div className="team-invite-heading">
             <div>
-              <h2>Invite a recruiter</h2>
+              <h2>Invite a team member</h2>
               <p>Send an invitation to join your organization.</p>
             </div>
 
@@ -237,7 +244,7 @@ export default function TeamPage() {
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="recruiter@company.com"
+                  placeholder="name@company.com"
                 />
 
                 <button type="submit" disabled={isInviting}>
@@ -255,22 +262,21 @@ export default function TeamPage() {
                 Expires: {new Date(invitation.expires_at).toLocaleString()}
               </p>
 
-              {invitation.invitation_token ? (
+              {invitationLink ? (
                 <div className="team-token-box">
-                  <code>{invitation.invitation_token}</code>
+                  <code>{invitationLink}</code>
 
                   <button
                     type="button"
-                    onClick={() => void copyInvitationToken()}
+                    onClick={() => void copyInvitationLink()}
                   >
                     {copied ? <Check size={16} /> : <Copy size={16} />}
-                    {copied ? 'Copied' : 'Copy token'}
+                    {copied ? 'Copied' : 'Copy invitation link'}
                   </button>
                 </div>
               ) : (
                 <p>
-                  The invitation was created. The invitation token was not
-                  included in the response.
+                  The invitation was created, but no invitation link was returned.
                 </p>
               )}
 
@@ -307,9 +313,8 @@ export default function TeamPage() {
             aria-label="Filter by role"
           >
             <option value="ALL">All roles</option>
-            <option value="ADMIN">Admin</option>
-            <option value="RECRUITER">Recruiter</option>
-            <option value="HIRING_MANAGER">Hiring Manager</option>
+            <option value="admin">Admin</option>
+            <option value="member">Member</option>
           </select>
         </div>
 
@@ -392,9 +397,9 @@ export default function TeamPage() {
                     </td>
 
                     <td>
-                      {member.role === 'ADMIN' ? (
+                      {member.role === 'admin' || !isAdmin ? (
                         <span className="team-protected-label">
-                          Protected
+                          {member.role === 'admin' ? 'Protected' : 'Admin only'}
                         </span>
                       ) : (
                         <button

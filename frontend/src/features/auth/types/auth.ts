@@ -2,7 +2,7 @@ export interface User {
   id: string;
   full_name: string;
   email: string;
-  role: 'ADMIN' | 'RECRUITER' | 'HIRING_MANAGER' | string;
+  role: 'admin' | 'member';
   organization_id: string;
 }
 

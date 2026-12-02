@@ -1,23 +1,31 @@
-export interface DashboardMetrics {
+export interface PipelineMetric {
+  status: string;
+  count: number;
+}
+
+export interface DashboardResponse {
   total_jobs: number;
   open_jobs: number;
   total_candidates: number;
   total_applications: number;
-  hired: number;
-  rejected: number;
+  total_hired: number;
+  total_rejected: number;
   hiring_rate: number;
-  pipeline: Record<string, number>;
-  total_interviews: number;
-}
 
-export interface DashboardResponse {
-  metrics: DashboardMetrics;
-  pipeline: Record<string, number>;
-  interviews: number;
+  pipeline: PipelineMetric[];
+
+  interviews: {
+    total: number;
+    scheduled: number;
+    completed: number;
+    cancelled: number;
+  };
+
   top_jobs: Array<{
     job_id: string;
-    title: string;
-    applications: number;
+    job_title: string;
+    total_applications: number;
     hired: number;
+    rejected: number;
   }>;
 }

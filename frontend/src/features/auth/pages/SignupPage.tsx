@@ -32,7 +32,7 @@ export default function SignupPage() {
         password,
       });
 
-      navigate('/', { replace: true });
+      navigate('/login', { replace: true, state: { registrationSuccess: true } });
     } catch {
       setError('Unable to create your account. Please try again.');
     }

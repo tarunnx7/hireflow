@@ -44,7 +44,7 @@ class TeamService:
             for member in members
         ]
 
-    async def invite_recruiter(
+    async def invite_member(
         self,
         db: AsyncSession,
         organization_id: UUID,
@@ -78,7 +78,7 @@ class TeamService:
         invitation = Invitation(
             organization_id=organization_id,
             email=normalized_email,
-            role=UserRole.RECRUITER,
+            role=UserRole.MEMBER,
             token_hash=hash_invitation_token(raw_token),
             invited_by_id=admin.id,
             expires_at=datetime.now(UTC) + timedelta(days=3),
@@ -146,7 +146,7 @@ class TeamService:
             full_name=full_name.strip(),
             email=invitation.email,
             password_hash=hash_password(password),
-            role=UserRole.RECRUITER,
+            role=UserRole.MEMBER,
             is_active=True,
         )
 
